@@ -23,7 +23,6 @@ public class MainScript : MonoBehaviour
     private int multiCost = 100;
     private float incomeTimer = 0;
 
-    // on start
     void Start()
     {
         clickButton.onClick.AddListener(OnClick);
@@ -33,7 +32,7 @@ public class MainScript : MonoBehaviour
         UpdateUI();
     }
 
-    // passive
+    // passive income
     void Update()
     {
         if (passiveIncome > 0)
@@ -48,14 +47,14 @@ public class MainScript : MonoBehaviour
         }
     }
 
-    // actual ClickEvent
+    // actual click's event
     void OnClick()
     {
         score += clickPower * multiplier;
         UpdateUI();
     }
 
-    // upgrading a click power
+    // upgrading click's power
     void upgradeClick()
     {
         if (score >= clickCost)
@@ -67,7 +66,7 @@ public class MainScript : MonoBehaviour
         }
     }
 
-    // upgrading a passive income
+    // upgrading passive income
     void upgradeIncome()
     {
         if (score >= incomeCost)
@@ -79,7 +78,7 @@ public class MainScript : MonoBehaviour
         }
     }
 
-    // upgrading a multiplier
+    // upgrading multiplier
     void upgradeMulti()
     {
         if (score >= multiCost)
@@ -95,9 +94,9 @@ public class MainScript : MonoBehaviour
     void UpdateUI()
     {
         scoreText.text = "Score: " + Mathf.FloorToInt(score);
-        statsText.text = $"Click: {clickPower} | Auto: {passiveIncome}/s | Multi: x{multiplier}";
-        upgradeClickText.text = $"Click +1 ({clickCost})";
-        upgradeIncomeText.text = $"Auto +1/s ({incomeCost})";
-        upgradeMultiText.text = $"x2 Multi ({multiCost})";
+        statsText.text = $"Score per click: {clickPower},\nPassive income: {passiveIncome}/second,\nMultiplier: x{multiplier}.";
+        upgradeClickText.text = $"Click's power +1: ({clickCost})";
+        upgradeIncomeText.text = $"Passive income +1/s: ({incomeCost})";
+        upgradeMultiText.text = $"+x2 Multiplier: ({multiCost})";
     }
 }
