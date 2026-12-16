@@ -1,20 +1,27 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 public class MainScript : MonoBehaviour
 {
-    // variables setup
     public TMP_Text scoreText;
     public TMP_Text statsText;
     public Button clickButton;
     public Button upgradeClickButton;
     public Button upgradeIncomeButton;
     public Button upgradeMultiplierButton;
+    public Button restartButton;
     public TMP_Text upgradeClickText;
     public TMP_Text upgradeIncomeText;
     public TMP_Text upgradeMultiText;
+    public TMP_Text highestScoreText;
+    public TMP_Text warningText;
+    public Image fadeOverlay;
+    public TMP_Text gameOverText;
+
     private float score = 0;
+    private int highScore = 0;
     private int clickPower = 1;
     private float passiveIncome = 0;
     private int multiplier = 1;
@@ -22,6 +29,10 @@ public class MainScript : MonoBehaviour
     private int incomeCost = 25;
     private int multiCost = 100;
     private float incomeTimer = 0;
+    private float idleTimer = 0f;
+    private float loseTimer = 0f;
+    private bool isWarning = false;
+    private bool isGameOver = false;
 
     void Start()
     {
@@ -29,12 +40,24 @@ public class MainScript : MonoBehaviour
         upgradeClickButton.onClick.AddListener(upgradeClick);
         upgradeIncomeButton.onClick.AddListener(upgradeIncome);
         upgradeMultiplierButton.onClick.AddListener(upgradeMulti);
+        restartButton.onClick.AddListener(RestartGame);
+
+        restartButton.gameObject.SetActive(false);
+
+        highScore = PlayerPrefs.GetInt("HighScore", 0);
+
+        warningText.gameObject.SetActive(false);
+        fadeOverlay.gameObject.SetActive(false);
+        gameOverText.gameObject.SetActive(false);
+
         UpdateUI();
     }
 
-    // passive income
     void Update()
     {
+        if (isGameOver) return;
+
+        // passive income
         if (passiveIncome > 0)
         {
             incomeTimer += Time.deltaTime;
@@ -45,18 +68,48 @@ public class MainScript : MonoBehaviour
                 UpdateUI();
             }
         }
+
+        // game over's timer
+        idleTimer += Time.deltaTime;
+
+        if (idleTimer >= 10f && !isWarning)
+        {
+            isWarning = true;
+            loseTimer = 3f;
+            warningText.gameObject.SetActive(true);
+        }
+
+        if (isWarning)
+        {
+            loseTimer -= Time.deltaTime;
+            warningText.text = $"You'll lose Buddy if you\nwon't click again in {Mathf.CeilToInt(loseTimer)}...";
+
+            if (loseTimer <= 0f)
+            {
+                GameOver();
+            }
+        }
     }
 
-    // actual click's event
+    void ResetIdleTimer()
+    {
+        idleTimer = 0f;
+        isWarning = false;
+        warningText.gameObject.SetActive(false);
+    }
+
     void OnClick()
     {
+        if (isGameOver) return;
+        ResetIdleTimer();
         score += clickPower * multiplier;
         UpdateUI();
     }
 
-    // upgrading click's power
     void upgradeClick()
     {
+        if (isGameOver) return;
+        ResetIdleTimer();
         if (score >= clickCost)
         {
             score -= clickCost;
@@ -66,9 +119,10 @@ public class MainScript : MonoBehaviour
         }
     }
 
-    // upgrading passive income
     void upgradeIncome()
     {
+        if (isGameOver) return;
+        ResetIdleTimer();
         if (score >= incomeCost)
         {
             score -= incomeCost;
@@ -78,9 +132,10 @@ public class MainScript : MonoBehaviour
         }
     }
 
-    // upgrading multiplier
     void upgradeMulti()
     {
+        if (isGameOver) return;
+        ResetIdleTimer();
         if (score >= multiCost)
         {
             score -= multiCost;
@@ -90,10 +145,43 @@ public class MainScript : MonoBehaviour
         }
     }
 
-    // ui upating
+    void GameOver()
+    {
+        isGameOver = true;
+        warningText.gameObject.SetActive(false);
+        fadeOverlay.gameObject.SetActive(true);
+        gameOverText.gameObject.SetActive(true);
+        restartButton.gameObject.SetActive(true);
+        gameOverText.text = $"GAME OVER\nScore: {Mathf.FloorToInt(score)}";
+
+        if (Mathf.FloorToInt(score) > highScore)
+        {
+            highScore = Mathf.FloorToInt(score);
+            PlayerPrefs.SetInt("HighScore", highScore);
+            PlayerPrefs.Save();
+        }
+    }
+
+    void RestartGame()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
     void UpdateUI()
     {
-        scoreText.text = "Score: " + Mathf.FloorToInt(score);
+        int currentScore = Mathf.FloorToInt(score);
+
+        if (currentScore > highScore)
+        {
+            highScore = currentScore;
+            PlayerPrefs.SetInt("HighScore", highScore);
+            PlayerPrefs.Save();
+        }
+
+        scoreText.text = "Main Score: " + currentScore;
+        if (highestScoreText != null)
+            highestScoreText.text = $"Your highest record:\n{highScore}";
+
         statsText.text = $"Score per click: {clickPower},\nPassive income: {passiveIncome}/second,\nMultiplier: x{multiplier}.";
         upgradeClickText.text = $"Click's power +1: ({clickCost})";
         upgradeIncomeText.text = $"Passive income +1/s: ({incomeCost})";
