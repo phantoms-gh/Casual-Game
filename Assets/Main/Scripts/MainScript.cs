@@ -72,7 +72,7 @@ public class MainScript : MonoBehaviour
         // game over's timer
         idleTimer += Time.deltaTime;
 
-        if (idleTimer >= 10f && !isWarning)
+        if (idleTimer >= 5f && !isWarning)
         {
             isWarning = true;
             loseTimer = 3f;
@@ -82,7 +82,7 @@ public class MainScript : MonoBehaviour
         if (isWarning)
         {
             loseTimer -= Time.deltaTime;
-            warningText.text = $"You'll lose Buddy if you\nwon't click again in {Mathf.CeilToInt(loseTimer)}...";
+            warningText.text = $"You'll lose your buddy if you won't click on it again in {Mathf.CeilToInt(loseTimer)}...";
 
             if (loseTimer <= 0f)
             {
@@ -152,7 +152,7 @@ public class MainScript : MonoBehaviour
         fadeOverlay.gameObject.SetActive(true);
         gameOverText.gameObject.SetActive(true);
         restartButton.gameObject.SetActive(true);
-        gameOverText.text = $"GAME OVER\nScore: {Mathf.FloorToInt(score)}";
+        gameOverText.text = $"GAME OVER\nYour final score: {Mathf.FloorToInt(score)}";
 
         if (Mathf.FloorToInt(score) > highScore)
         {
