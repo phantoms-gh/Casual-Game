@@ -31,8 +31,15 @@ public class MainScript : MonoBehaviour
     private float incomeTimer = 0;
     private float idleTimer = 0f;
     private float loseTimer = 0f;
+    private float maxIdleTime = 5f;
+    private float minIdleTime = 1.5f;
+    private int difficultyLevel = 0;
+    private int maxDifficultyLevel = 5;
     private bool isWarning = false;
     private bool isGameOver = false;
+    
+
+
 
     void Start()
     {
@@ -72,7 +79,7 @@ public class MainScript : MonoBehaviour
         // game over's timer
         idleTimer += Time.deltaTime;
 
-        if (idleTimer >= 5f && !isWarning)
+        if (idleTimer >= maxIdleTime && !isWarning)
         {
             isWarning = true;
             loseTimer = 3f;
@@ -89,6 +96,14 @@ public class MainScript : MonoBehaviour
                 GameOver();
             }
         }
+    }
+    void IncreaseDifficulty()
+    {
+        if (difficultyLevel >= maxDifficultyLevel) return;
+
+        difficultyLevel++;
+        maxIdleTime = Mathf.Max(minIdleTime, maxIdleTime - 0.75f);
+        // 5 > 4.25 > 3.5 > 2.75 > 2.0 > 1.25
     }
 
     void ResetIdleTimer()
@@ -115,6 +130,10 @@ public class MainScript : MonoBehaviour
             score -= clickCost;
             clickPower += 1;
             clickCost = Mathf.RoundToInt(clickCost * 1.5f);
+
+            if (clickPower == 10 || clickPower == 25 || clickPower == 45)
+                IncreaseDifficulty();
+
             UpdateUI();
         }
     }
@@ -128,6 +147,10 @@ public class MainScript : MonoBehaviour
             score -= incomeCost;
             passiveIncome += 1;
             incomeCost = Mathf.RoundToInt(incomeCost * 1.6f);
+
+            if (passiveIncome == 17 || passiveIncome == 25 || passiveIncome == 30)
+                IncreaseDifficulty();
+
             UpdateUI();
         }
     }
@@ -141,6 +164,10 @@ public class MainScript : MonoBehaviour
             score -= multiCost;
             multiplier *= 2;
             multiCost *= 3;
+
+            if (multiplier == 16 || multiplier == 32 || multiplier == 64)
+                IncreaseDifficulty();
+
             UpdateUI();
         }
     }
@@ -182,9 +209,10 @@ public class MainScript : MonoBehaviour
         if (highestScoreText != null)
             highestScoreText.text = $"Your highest record:\n{highScore}";
 
-        statsText.text = $"Score per click: {clickPower},\nPassive income: {passiveIncome}/second,\nMultiplier: x{multiplier}.";
+        statsText.text = $"Score per click: {clickPower},\nPassive income: {passiveIncome}/second,\nMultiplier: x{multiplier}, max idle seconds before game over: {maxIdleTime}.";
         upgradeClickText.text = $"Click's power +1: ({clickCost})";
         upgradeIncomeText.text = $"Passive income +1/s: ({incomeCost})";
         upgradeMultiText.text = $"+x2 Multiplier: ({multiCost})";
     }
+
 }
