@@ -31,10 +31,10 @@ public class MainScript : MonoBehaviour
     private float incomeTimer = 0;
     private float idleTimer = 0f;
     private float loseTimer = 0f;
-    private float maxIdleTime = 5f;
+    private float maxIdleTime = 8f;
     private float minIdleTime = 1.5f;
     private int difficultyLevel = 0;
-    private int maxDifficultyLevel = 5;
+    private int maxDifficultyLevel = 11;
     private bool isWarning = false;
     private bool isGameOver = false;
     
@@ -103,7 +103,7 @@ public class MainScript : MonoBehaviour
 
         difficultyLevel++;
         maxIdleTime = Mathf.Max(minIdleTime, maxIdleTime - 0.75f);
-        // 5 > 4.25 > 3.5 > 2.75 > 2.0 > 1.25
+        // 8 > 7.25 > 6.5 > 5.75 > 5 > 4.25 > 3.5 > 2.75 > 2.0 > 1.25
     }
 
     void ResetIdleTimer()
@@ -131,7 +131,7 @@ public class MainScript : MonoBehaviour
             clickPower += 1;
             clickCost = Mathf.RoundToInt(clickCost * 1.5f);
 
-            if (clickPower == 10 || clickPower == 25 || clickPower == 45)
+            if (clickPower == 10 || clickPower == 15 || clickPower == 20 || clickPower == 30)
                 IncreaseDifficulty();
 
             UpdateUI();
@@ -148,7 +148,7 @@ public class MainScript : MonoBehaviour
             passiveIncome += 1;
             incomeCost = Mathf.RoundToInt(incomeCost * 1.6f);
 
-            if (passiveIncome == 17 || passiveIncome == 25 || passiveIncome == 30)
+            if (passiveIncome == 10 || passiveIncome == 15 || passiveIncome == 20|| passiveIncome == 25)
                 IncreaseDifficulty();
 
             UpdateUI();
@@ -165,7 +165,7 @@ public class MainScript : MonoBehaviour
             multiplier *= 2;
             multiCost *= 3;
 
-            if (multiplier == 16 || multiplier == 32 || multiplier == 64)
+            if (multiplier == 8 || multiplier == 16 || multiplier == 32 || multiplier == 64)
                 IncreaseDifficulty();
 
             UpdateUI();
